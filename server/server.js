@@ -2,20 +2,23 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const connectDB = require("./config/db");
 
+const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const candidateProfileRoutes = require("./routes/candidateProfileRoutes");
 
 const app = express();
 
-// Middleware
+// CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
   })
 );
 
+// Global middleware — must run before API routes.
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Health check
 app.get("/", (req, res) => {
@@ -25,8 +28,9 @@ app.get("/", (req, res) => {
   });
 });
 
-// Authentication routes
+// API routes
 app.use("/api/auth", authRoutes);
+app.use("/api/candidates/profile", candidateProfileRoutes);
 
 // Start server
 const startServer = async () => {

@@ -117,3 +117,30 @@ Never commit environment secrets to GitHub.
 ## Author
 
 Developed as a full-stack portfolio project.
+## Phase 4: Candidate Profiles & CV Management
+
+Implemented candidate profile management and private resume handling.
+
+### Features
+- Candidate profile creation and updates
+- Professional title, summary and location
+- Education and work experience
+- Skills management
+- Portfolio, LinkedIn and GitHub links
+- PDF resume upload with a 5 MB limit
+- Private resume storage
+- Resume download, replacement and deletion
+- Candidate-only profile access
+- JWT-protected profile endpoints
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/candidates/profile/me | Retrieve candidate profile |
+| PUT | /api/candidates/profile/me | Create or update profile |
+| POST | /api/candidates/profile/resume | Upload resume |
+| GET | /api/candidates/profile/resume | Download resume |
+| DELETE | /api/candidates/profile/resume | Delete resume |
+
+Resume lifecycle operations require further verification.
