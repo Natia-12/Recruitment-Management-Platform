@@ -6,14 +6,22 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+
 import CandidateDashboard from "./pages/CandidateDashboard";
 import CandidateProfile from "./pages/CandidateProfile";
+
+import EmployerDashboard from "./pages/EmployerDashboard";
+import EmployerJobs from "./pages/EmployerJobs";
+import EmployerProfile from "./pages/EmployerProfile";
 
 function Placeholder({ title }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC]">
       <div className="text-center">
-        <h1 className="text-3xl font-extrabold text-slate-900">{title}</h1>
+        <h1 className="text-3xl font-extrabold text-slate-900">
+          {title}
+        </h1>
+
         <p className="mt-3 text-sm text-slate-500">
           This section is under development.
         </p>
@@ -31,6 +39,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+
           <Route
             path="/unauthorized"
             element={<Placeholder title="Access Denied" />}
@@ -42,6 +51,7 @@ function App() {
               path="/candidate/dashboard"
               element={<CandidateDashboard />}
             />
+
             <Route
               path="/candidate/profile"
               element={<CandidateProfile />}
@@ -52,7 +62,17 @@ function App() {
           <Route element={<ProtectedRoute allowedRoles={["employer"]} />}>
             <Route
               path="/employer/dashboard"
-              element={<Placeholder title="Employer Dashboard" />}
+              element={<EmployerDashboard />}
+            />
+
+            <Route
+              path="/employer/jobs"
+              element={<EmployerJobs />}
+            />
+
+            <Route
+              path="/employer/profile"
+              element={<EmployerProfile />}
             />
           </Route>
 
@@ -64,7 +84,11 @@ function App() {
             />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* FALLBACK */}
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

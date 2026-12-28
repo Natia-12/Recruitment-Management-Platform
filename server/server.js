@@ -1,11 +1,13 @@
 require("dotenv").config();
-
+const jobRoutes = require("./routes/jobRoutes");
 const express = require("express");
 const cors = require("cors");
 
 const connectDB = require("./config/db");
+
 const authRoutes = require("./routes/authRoutes");
 const candidateProfileRoutes = require("./routes/candidateProfileRoutes");
+const employerProfileRoutes = require("./routes/employerProfileRoutes");
 
 const app = express();
 
@@ -16,7 +18,7 @@ app.use(
   })
 );
 
-// Global middleware — must run before API routes.
+// Global middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -31,7 +33,8 @@ app.get("/", (req, res) => {
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/candidates/profile", candidateProfileRoutes);
-
+app.use("/api/employers/profile", employerProfileRoutes);
+app.use("/api/employers/jobs", jobRoutes);
 // Start server
 const startServer = async () => {
   try {

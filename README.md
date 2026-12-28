@@ -1,0 +1,278 @@
+# HireConnect — Recruitment Management Platform
+
+HireConnect is a full-stack recruitment management platform designed to connect candidates and employers through a unified digital recruitment experience.
+
+The platform provides candidate profiles, employer company profiles, job vacancy management, and secure role-based access.
+
+## Project Overview
+
+HireConnect aims to simplify recruitment by providing dedicated workspaces for candidates and employers.
+
+### Current Features
+
+#### Authentication and Authorization
+- Candidate and employer registration.
+- Secure login and logout.
+- Password hashing with bcrypt.
+- JWT-based authentication.
+- Role-based access control.
+- Protected application routes.
+- Admin accounts restricted to controlled account creation.
+
+#### Candidate Module
+- Candidate dashboard.
+- Candidate professional profile.
+- Education and experience information.
+- Skills and professional links.
+- Resume upload, download, and deletion.
+- Profile completion tracking.
+
+#### Employer Module
+- Employer dashboard.
+- Company profile creation and management.
+- Company information and verification status.
+- Job vacancy creation.
+- Job vacancy editing.
+- Draft, published, and closed job statuses.
+- Job publishing and closing.
+- Job deletion.
+- Employer-specific job management.
+
+## Technology Stack
+
+### Frontend
+- React
+- Vite
+- React Router
+- Tailwind CSS
+- Axios
+- Lucide React
+
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JSON Web Tokens (JWT)
+- bcryptjs
+- Multer
+
+### Development Tools
+- Git and GitHub
+- Visual Studio Code
+- ESLint
+- Vercel and Render (deployment targets)
+
+## Project Structure
+
+```text
+Recruitment-Management-Platform/
+│
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   └── package.json
+│
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── private_uploads/
+│   ├── server.js
+│   └── package.json
+│
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+Install the following:
+
+- Node.js
+- npm
+- MongoDB database
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Natia-12/Recruitment-Management-Platform.git
+```
+
+Navigate into the project:
+
+```bash
+cd Recruitment-Management-Platform
+```
+
+### 2. Configure the Backend
+
+Navigate to the server directory:
+
+```bash
+cd server
+npm install
+```
+
+Create a `.env` file inside the `server` directory:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_jwt_secret
+CLIENT_URL=http://localhost:5173
+```
+
+Replace the MongoDB connection string and JWT secret with your actual configuration.
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+The backend runs on:
+
+```text
+http://localhost:5000
+```
+
+### 3. Configure the Frontend
+
+Open another terminal and navigate to the client directory:
+
+```bash
+cd client
+npm install
+```
+
+Create a `.env` file inside the `client` directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+The frontend runs on:
+
+```text
+http://localhost:5173
+```
+
+## API Overview
+
+The backend exposes RESTful API endpoints.
+
+### Authentication
+
+Base path: `/api/auth`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/register` | Register a candidate or employer |
+| POST | `/login` | Authenticate a user |
+| GET | `/me` | Retrieve authenticated user |
+
+### Candidate Profile
+
+Base path: `/api/candidates/profile`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/me` | Retrieve candidate profile |
+| PUT | `/me` | Create or update candidate profile |
+| POST | `/resume` | Upload candidate resume |
+| GET | `/resume` | Download candidate resume |
+| DELETE | `/resume` | Delete candidate resume |
+
+### Employer Profile
+
+Base path: `/api/employers/profile`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/me` | Retrieve employer profile |
+| PUT | `/me` | Create or update employer profile |
+
+### Employer Job Management
+
+Base path: `/api/employers/jobs`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/` | Create a job vacancy |
+| GET | `/` | Retrieve employer's jobs |
+| GET | `/:id` | Retrieve a specific job |
+| PUT | `/:id` | Update a job |
+| PATCH | `/:id/publish` | Publish a job |
+| PATCH | `/:id/close` | Close a job |
+| DELETE | `/:id` | Delete a job |
+
+Protected endpoints require JWT authentication and the appropriate user role.
+
+## Security
+
+HireConnect implements several security measures:
+
+- Password hashing using bcryptjs.
+- JWT authentication.
+- Protected API endpoints.
+- Role-based authorization.
+- Employer ownership checks for job management.
+- Restricted employer verification status updates.
+- Resume file validation and ownership checks.
+- Environment variables for sensitive configuration.
+
+## Development Status
+
+The project is being developed in phases.
+
+| Phase | Module | Status |
+|---|---|---|
+| Phase 1 | Project setup and architecture | Completed |
+| Phase 2 | Database and backend foundation | Completed |
+| Phase 3 | Authentication and authorization | Completed |
+| Phase 4 | Candidate module | Completed |
+| Phase 5 | Employer module and job management | In progress |
+| Phase 6 | Job applications and recruitment workflow | Planned |
+| Phase 7 | Notifications and communication | Planned |
+| Phase 8 | Administration and platform management | Planned |
+| Phase 9 | Testing, optimization, and deployment | Planned |
+
+## Future Improvements
+
+Planned enhancements include:
+
+- Public job discovery and search.
+- Job application submission.
+- Candidate application tracking.
+- Employer applicant management.
+- Recruitment workflow management.
+- Notifications and communication.
+- Administrative management.
+- Analytics and reporting.
+- Production deployment.
+
+## Repository
+
+GitHub: https://github.com/Natia-12/Recruitment-Management-Platform
+
+---
+
+**HireConnect — Connecting Talent with Opportunity.**
