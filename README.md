@@ -314,3 +314,37 @@ Application statuses: submitted, under_review, shortlisted, interview, accepted,
 New applications receive independent CV copies so later changes to a candidate's profile resume do not affect those application documents.
 
 Production deployment still requires persistent private file storage.
+
+## Phase 7 — Notification System
+
+HireConnect includes a notification system that keeps candidates and employers informed about recruitment activity.
+
+### Features
+
+- Employer notifications when candidates apply for published jobs.
+- Candidate notifications when employers update application statuses.
+- Notification bell integrated into candidate and employer dashboards.
+- Unread notification counter.
+- Notification dropdown with recent activity.
+- Dedicated notification center.
+- Mark individual notifications as read.
+- Mark all notifications as read.
+- Automatic notification refresh every 30 seconds.
+- Protected notification API with recipient-based access control.
+
+### Notification API
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/notifications` | Retrieve personal notifications |
+| GET | `/api/notifications/unread-count` | Retrieve unread count |
+| PATCH | `/api/notifications/read-all` | Mark all notifications as read |
+| PATCH | `/api/notifications/:notificationId/read` | Mark one notification as read |
+
+### Security
+
+- Notification endpoints require authentication.
+- Users can only access their own notifications.
+- Notification read operations are restricted to the notification recipient.
+- Notification failures do not interrupt application submission or status updates.
+

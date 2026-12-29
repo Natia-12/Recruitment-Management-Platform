@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+﻿import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import AuthProvider from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -18,6 +18,7 @@ import EmployerApplicants from "./pages/EmployerApplicants";
 
 import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
+import Notifications from "./pages/Notifications";
 
 function Placeholder({ title }) {
   return (
@@ -52,6 +53,7 @@ function App() {
             <Route path="/candidate/dashboard" element={<CandidateDashboard />} />
             <Route path="/candidate/profile" element={<CandidateProfile />} />
             <Route path="/candidate/applications" element={<CandidateApplications />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
 
           {/* EMPLOYER ROUTES */}
@@ -60,6 +62,7 @@ function App() {
             <Route path="/employer/jobs" element={<EmployerJobs />} />
             <Route path="/employer/profile" element={<EmployerProfile />} />
             <Route path="/employer/jobs/:jobId/applicants" element={<EmployerApplicants />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
 
           {/* ADMIN ROUTES */}

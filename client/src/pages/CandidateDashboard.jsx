@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -8,7 +8,7 @@ import {
   GraduationCap,
   BriefcaseBusiness,
   LogOut,
-  Bell,
+
   Search,
   MapPin,
   ArrowUpRight,
@@ -24,6 +24,7 @@ import {
 
 import api from "../services/api";
 import { useAuth } from "../context/useAuth";
+import NotificationBell from "../components/NotificationBell";
 
 const CandidateDashboard = () => {
   const navigate = useNavigate();
@@ -296,10 +297,7 @@ const CandidateDashboard = () => {
               </span>
             </div>
 
-            <button className="relative rounded-xl p-2.5 text-slate-500 hover:bg-slate-50">
-              <Bell size={20} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
-            </button>
+            <NotificationBell />
 
             <div className="flex items-center gap-3 border-l border-slate-100 pl-4">
               <div className="hidden text-right sm:block">
@@ -326,7 +324,7 @@ const CandidateDashboard = () => {
               </p>
 
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
-                Hello, {firstName} 👋
+                Hello, {firstName} ðŸ‘‹
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-500">
@@ -830,7 +828,7 @@ const CandidateDashboard = () => {
           </section>
 
           <footer className="pb-5 text-center text-xs text-slate-400">
-            © {new Date().getFullYear()} HireConnect. All rights reserved.
+            Â© {new Date().getFullYear()} HireConnect. All rights reserved.
           </footer>
         </div>
       </main>
@@ -931,3 +929,4 @@ const OverviewCard = ({
 };
 
 export default CandidateDashboard;
+

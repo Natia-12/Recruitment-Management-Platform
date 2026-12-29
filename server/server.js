@@ -9,6 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const candidateProfileRoutes = require("./routes/candidateProfileRoutes");
 const employerProfileRoutes = require("./routes/employerProfileRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use("/api/candidates/profile", candidateProfileRoutes);
 app.use("/api/employers/profile", employerProfileRoutes);
 app.use("/api/employers/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/notifications", notificationRoutes);
 // Start server
 const startServer = async () => {
   try {

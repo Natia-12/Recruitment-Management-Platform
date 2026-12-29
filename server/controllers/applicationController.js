@@ -1,4 +1,5 @@
 const Application = require("../models/Application");
+const Notification = require("../models/Notification");
 const Job = require("../models/Job");
 const CandidateProfile = require("../models/CandidateProfile");
 const EmployerProfile = require("../models/EmployerProfile");
@@ -217,6 +218,25 @@ const applyForJob = async (req, res) => {
 
     // Ownership of the copied CV now belongs to the application.
     copiedResumeName = undefined;
+
+    // Notify employer about the new application.
+    try {
+      const employerProfile = await EmployerProfile.findById(job.employer)
+        .select("user");
+
+      if (employerProfile?.user) {
+        await Notification.create({
+          recipient: employerProfile.user,
+          type: "application_submitted",
+          title: "New job application",
+          message: `A candidate has applied for ${job.title}.`,
+          link: `/employer/jobs/${job._id}/applicants`,
+          relatedApplication: application._id,
+        });
+      }
+    } catch (notificationError) {
+      console.error("Application notification error:", notificationError);
+    }
 
     return res.status(201).json({
       success: true,
@@ -482,6 +502,23 @@ const updateApplicationStatus = async (req, res) => {
     }
 
     await application.save();
+
+    // Notify candidate about the application status change.
+    try {
+      const job = await Job.findById(application.job).select("title");
+      const statusLabel = status.replace(/_/g, " ");
+
+      await Notification.create({
+        recipient: application.candidate,
+        type: "application_status",
+        title: "Application status updated",
+        message: `Your application for ${job?.title || "a job vacancy"} is now ${statusLabel}.`,
+        link: "/candidate/applications",
+        relatedApplication: application._id,
+      });
+    } catch (notificationError) {
+      console.error("Status notification error:", notificationError);
+    }
 
     return res.status(200).json({
       success: true,

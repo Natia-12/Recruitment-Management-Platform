@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BriefcaseBusiness,
@@ -18,6 +18,7 @@ import {
 
 import api from "../services/api";
 import { useAuth } from "../context/useAuth";
+import NotificationBell from "../components/NotificationBell";
 
 const getJobs = (data) => {
   if (Array.isArray(data)) return data;
@@ -225,6 +226,7 @@ useEffect(() => {
             </div>
 
             <div className="flex items-center gap-3">
+              <NotificationBell />
               <div className="hidden text-right sm:block">
                 <p className="text-sm font-bold text-slate-800">{user?.fullName}</p>
                 <p className="text-xs text-slate-400">Employer account</p>
@@ -334,7 +336,7 @@ useEffect(() => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                   title="Total vacancies"
-                  value={loading ? "—" : jobs.length}
+                  value={loading ? "â€”" : jobs.length}
                   description="All your job vacancy records"
                   icon={BriefcaseBusiness}
                   color="bg-blue-50 text-blue-700"
@@ -342,7 +344,7 @@ useEffect(() => {
 
                 <StatCard
                   title="Published"
-                  value={loading ? "—" : publishedJobs.length}
+                  value={loading ? "â€”" : publishedJobs.length}
                   description="Currently published vacancies"
                   icon={CheckCircle2}
                   color="bg-emerald-50 text-emerald-700"
@@ -350,7 +352,7 @@ useEffect(() => {
 
                 <StatCard
                   title="Drafts"
-                  value={loading ? "—" : draftJobs.length}
+                  value={loading ? "â€”" : draftJobs.length}
                   description="Vacancies awaiting publication"
                   icon={FileText}
                   color="bg-amber-50 text-amber-700"
@@ -358,7 +360,7 @@ useEffect(() => {
 
                 <StatCard
                   title="Closed"
-                  value={loading ? "—" : closedJobs.length}
+                  value={loading ? "â€”" : closedJobs.length}
                   description="Vacancies you have closed"
                   icon={Clock3}
                   color="bg-slate-100 text-slate-700"
@@ -380,7 +382,7 @@ useEffect(() => {
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <StatCard
                   title="Total applicants"
-                  value={loading ? "—" : totalApplicants}
+                  value={loading ? "â€”" : totalApplicants}
                   description="Applications received across all vacancies"
                   icon={FileText}
                   color="bg-blue-50 text-blue-700"
@@ -388,7 +390,7 @@ useEffect(() => {
 
                 <StatCard
                   title="Awaiting review"
-                  value={loading ? "—" : awaitingReview}
+                  value={loading ? "â€”" : awaitingReview}
                   description="New applications requiring attention"
                   icon={Clock3}
                   color="bg-amber-50 text-amber-700"
@@ -396,7 +398,7 @@ useEffect(() => {
 
                 <StatCard
                   title="Shortlisted"
-                  value={loading ? "—" : shortlistedApplicants}
+                  value={loading ? "â€”" : shortlistedApplicants}
                   description="Candidates shortlisted for opportunities"
                   icon={CheckCircle2}
                   color="bg-emerald-50 text-emerald-700"
@@ -463,7 +465,7 @@ useEffect(() => {
                           to={`/employer/jobs/${application.job?._id}/applicants`}
                           className="text-xs font-bold text-blue-700 hover:text-blue-900"
                         >
-                          Review applicants →
+                          Review applicants â†’
                         </Link>
                       </div>
                     </div>
@@ -488,7 +490,7 @@ useEffect(() => {
                   to="/employer/jobs"
                   className="text-sm font-bold text-blue-700 hover:text-blue-900"
                 >
-                  Manage all vacancies →
+                  Manage all vacancies â†’
                 </Link>
               </div>
 
@@ -581,7 +583,7 @@ useEffect(() => {
                       Create, publish, edit, and manage your job postings.
                     </p>
                     <span className="mt-3 inline-block text-sm font-bold text-blue-700">
-                      Open job management →
+                      Open job management â†’
                     </span>
                   </div>
                 </Link>
@@ -602,7 +604,7 @@ useEffect(() => {
                       Update your company details and business information.
                     </p>
                     <span className="mt-3 inline-block text-sm font-bold text-orange-600">
-                      Manage company profile →
+                      Manage company profile â†’
                     </span>
                   </div>
                 </Link>
@@ -611,7 +613,7 @@ useEffect(() => {
 
             {/* FOOTER */}
             <footer className="flex flex-col justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400 sm:flex-row">
-              <p>© {new Date().getFullYear()} HireConnect. All rights reserved.</p>
+              <p>Â© {new Date().getFullYear()} HireConnect. All rights reserved.</p>
               <p className="flex items-center gap-1">
                 <TrendingUp size={14} />
                 Employer recruitment workspace
