@@ -1,4 +1,4 @@
-﻿import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import AuthProvider from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -19,6 +19,7 @@ import EmployerApplicants from "./pages/EmployerApplicants";
 import Jobs from "./pages/Jobs";
 import JobDetails from "./pages/JobDetails";
 import Notifications from "./pages/Notifications";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function Placeholder({ title }) {
   return (
@@ -67,10 +68,7 @@ function App() {
 
           {/* ADMIN ROUTES */}
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-            <Route
-              path="/admin/dashboard"
-              element={<Placeholder title="Administrator Dashboard" />}
-            />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
           </Route>
 
           {/* FALLBACK */}

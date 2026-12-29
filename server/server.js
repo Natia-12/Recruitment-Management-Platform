@@ -1,4 +1,4 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 const jobRoutes = require("./routes/jobRoutes");
 const express = require("express");
 const cors = require("cors");
@@ -10,6 +10,7 @@ const candidateProfileRoutes = require("./routes/candidateProfileRoutes");
 const employerProfileRoutes = require("./routes/employerProfileRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/employers/profile", employerProfileRoutes);
 app.use("/api/employers/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/admin", adminRoutes);
 // Start server
 const startServer = async () => {
   try {

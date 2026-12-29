@@ -225,7 +225,13 @@ const publishJob = async (req, res) => {
       });
     }
 
-    const job = await Job.findOne({
+        if (employer.verificationStatus !== "verified") {
+      return res.status(403).json({
+        success: false,
+        message: "Your company must be verified before publishing job vacancies.",
+      });
+    }
+const job = await Job.findOne({
       _id: req.params.id,
       employer: employer._id,
     });
