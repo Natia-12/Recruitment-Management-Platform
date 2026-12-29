@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   BriefcaseBusiness,
   Building2,
+  Users,
   CirclePlus,
   Clock3,
   FileText,
@@ -50,6 +51,7 @@ function EmployerDashboard() {
   const { user, logout } = useAuth();
 
   const [jobs, setJobs] = useState([]);
+  const [applications, setApplications] = useState([]);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -69,7 +71,20 @@ const loadDashboard = useCallback(async (showLoading = true) => {
     ]);
 
     if (jobsResult.status === "fulfilled") {
-      setJobs(getJobs(jobsResult.value.data));
+      const loadedJobs = getJobs(jobsResult.value.data);
+      setJobs(loadedJobs);
+
+      const applicantResults = await Promise.allSettled(
+        loadedJobs.map((job) =>
+          api.get(`/applications/employer/jobs/${job._id}`)
+        )
+      );
+
+      const allApplications = applicantResults
+        .filter((result) => result.status === "fulfilled")
+        .flatMap((result) => result.value.data.applications || []);
+
+      setApplications(allApplications);
     } else {
       throw jobsResult.reason;
     }
@@ -94,6 +109,24 @@ useEffect(() => {
 
   return () => window.clearTimeout(timer);
 }, [loadDashboard]);
+  const totalApplicants = applications.length;
+
+  const awaitingReview = applications.filter(
+    (application) => application.status === "submitted"
+  ).length;
+
+  const shortlistedApplicants = applications.filter(
+    (application) => application.status === "shortlisted"
+  ).length;
+
+  const recentApplicants = [...applications]
+    .sort(
+      (a, b) =>
+        new Date(b.appliedAt || b.createdAt || 0) -
+        new Date(a.appliedAt || a.createdAt || 0)
+    )
+    .slice(0, 5);
+
   const publishedJobs = jobs.filter((job) => job.status === "published");
   const draftJobs = jobs.filter((job) => job.status === "draft");
   const closedJobs = jobs.filter((job) => job.status === "closed");
@@ -331,6 +364,112 @@ useEffect(() => {
                   color="bg-slate-100 text-slate-700"
                 />
               </div>
+            </section>
+
+            {/* APPLICANT OVERVIEW */}
+            <section className="space-y-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Applicant overview
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Monitor applications received across your vacancies.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <StatCard
+                  title="Total applicants"
+                  value={loading ? "—" : totalApplicants}
+                  description="Applications received across all vacancies"
+                  icon={FileText}
+                  color="bg-blue-50 text-blue-700"
+                />
+
+                <StatCard
+                  title="Awaiting review"
+                  value={loading ? "—" : awaitingReview}
+                  description="New applications requiring attention"
+                  icon={Clock3}
+                  color="bg-amber-50 text-amber-700"
+                />
+
+                <StatCard
+                  title="Shortlisted"
+                  value={loading ? "—" : shortlistedApplicants}
+                  description="Candidates shortlisted for opportunities"
+                  icon={CheckCircle2}
+                  color="bg-emerald-50 text-emerald-700"
+                />
+              </div>
+            </section>
+
+            {/* RECENT APPLICANT ACTIVITY */}
+            <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+              <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:px-6">
+                <div>
+                  <h2 className="font-extrabold text-slate-900">
+                    Recent applicant activity
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Latest candidates applying to your vacancies.
+                  </p>
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="p-10 text-center text-sm text-slate-500">
+                  Loading applicant activity...
+                </div>
+              ) : recentApplicants.length === 0 ? (
+                <div className="px-5 py-12 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                    <Users size={25} />
+                  </div>
+                  <h3 className="mt-4 font-bold text-slate-900">
+                    No applicants yet
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-500">
+                    Applications received for your vacancies will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {recentApplicants.map((application) => (
+                    <div
+                      key={application._id}
+                      className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-6"
+                    >
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-800">
+                          {application.candidate?.fullName || "Candidate"}
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Applied for {application.job?.title || "your vacancy"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-400">
+                          {application.appliedAt
+                            ? formatDate(application.appliedAt)
+                            : "Recently"}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold capitalize text-blue-700">
+                          {(application.status || "submitted").replaceAll("_", " ")}
+                        </span>
+
+                        <Link
+                          to={`/employer/jobs/${application.job?._id}/applicants`}
+                          className="text-xs font-bold text-blue-700 hover:text-blue-900"
+                        >
+                          Review applicants →
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* RECENT JOBS */}

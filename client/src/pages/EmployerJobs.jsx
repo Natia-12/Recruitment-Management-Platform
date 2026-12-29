@@ -15,13 +15,14 @@ import {
   Search,
   Trash2,
   X,
+  Users,
   XCircle,
   LogOut,
 } from "lucide-react";
 
 import api from "../services/api";
 import { useAuth } from "../context/useAuth";
- function Field({
+function Field({
   label,
   name,
   type = "text",
@@ -128,8 +129,7 @@ function EmployerJobs() {
       setJobs(getJobs(response.data));
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-          "Unable to load your job vacancies."
+        err.response?.data?.message || "Unable to load your job vacancies.",
       );
     } finally {
       setLoading(false);
@@ -198,10 +198,8 @@ function EmployerJobs() {
     setSuccess("");
 
     const salary = {
-      minimum:
-        form.minimumSalary === "" ? null : Number(form.minimumSalary),
-      maximum:
-        form.maximumSalary === "" ? null : Number(form.maximumSalary),
+      minimum: form.minimumSalary === "" ? null : Number(form.minimumSalary),
+      maximum: form.maximumSalary === "" ? null : Number(form.maximumSalary),
       currency: "ETB",
       isNegotiable: form.isNegotiable,
     };
@@ -225,19 +223,16 @@ function EmployerJobs() {
 
     try {
       if (editingId) {
-        const response = await api.put(
-          `/employers/jobs/${editingId}`,
-          payload
-        );
+        const response = await api.put(`/employers/jobs/${editingId}`, payload);
 
         setSuccess(
-          response.data.message || "Job vacancy updated successfully."
+          response.data.message || "Job vacancy updated successfully.",
         );
       } else {
         const response = await api.post("/employers/jobs", payload);
 
         setSuccess(
-          response.data.message || "Job vacancy created successfully."
+          response.data.message || "Job vacancy created successfully.",
         );
       }
 
@@ -249,7 +244,7 @@ function EmployerJobs() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to save your job vacancy. Please check your information."
+          "Unable to save your job vacancy. Please check your information.",
       );
     } finally {
       setSaving(false);
@@ -273,28 +268,20 @@ function EmployerJobs() {
       let response;
 
       if (action === "publish") {
-        response = await api.patch(
-          `/employers/jobs/${job._id}/publish`
-        );
+        response = await api.patch(`/employers/jobs/${job._id}/publish`);
       } else if (action === "close") {
-        response = await api.patch(
-          `/employers/jobs/${job._id}/close`
-        );
+        response = await api.patch(`/employers/jobs/${job._id}/close`);
       } else {
-        response = await api.delete(
-          `/employers/jobs/${job._id}`
-        );
+        response = await api.delete(`/employers/jobs/${job._id}`);
       }
 
-      setSuccess(
-        response.data.message || "Job vacancy updated successfully."
-      );
+      setSuccess(response.data.message || "Job vacancy updated successfully.");
 
       await loadJobs(false);
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "The requested action could not be completed."
+          "The requested action could not be completed.",
       );
     } finally {
       setActionId(null);
@@ -302,18 +289,17 @@ function EmployerJobs() {
   };
 
   const filteredJobs = jobs.filter((job) => {
-  const matchesStatus =
-    filter === "all" || job.status === filter;
+    const matchesStatus = filter === "all" || job.status === filter;
 
-  const searchText = search.toLowerCase();
+    const searchText = search.toLowerCase();
 
-  const matchesSearch =
-    job.title?.toLowerCase().includes(searchText) ||
-    job.department?.toLowerCase().includes(searchText) ||
-    job.location?.toLowerCase().includes(searchText);
+    const matchesSearch =
+      job.title?.toLowerCase().includes(searchText) ||
+      job.department?.toLowerCase().includes(searchText) ||
+      job.location?.toLowerCase().includes(searchText);
 
-  return matchesStatus && matchesSearch;
-});
+    return matchesStatus && matchesSearch;
+  });
   return (
     <div className="min-h-screen bg-[#F6F8FC]">
       <div className="flex min-h-screen">
@@ -323,9 +309,7 @@ function EmployerJobs() {
             <Link to="/" className="text-2xl font-extrabold text-blue-700">
               HireConnect<span className="text-orange-500">.</span>
             </Link>
-            <p className="mt-1 text-xs text-slate-400">
-              Employer workspace
-            </p>
+            <p className="mt-1 text-xs text-slate-400">Employer workspace</p>
           </div>
 
           <nav className="flex-1 space-y-2 px-4 py-6">
@@ -532,7 +516,8 @@ function EmployerJobs() {
 
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${
-                              statusStyles[job.status] || "bg-slate-100 text-slate-600"
+                              statusStyles[job.status] ||
+                              "bg-slate-100 text-slate-600"
                             }`}
                           >
                             {job.status}
@@ -579,6 +564,13 @@ function EmployerJobs() {
 
                       {/* ACTIONS */}
                       <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                        <Link
+                          to={`/employer/jobs/${job._id}/applicants`}
+                          className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
+                        >
+                          <Users size={15} />
+                          Applicants
+                        </Link>
                         {job.status !== "closed" && (
                           <button
                             onClick={() => openEditForm(job)}
@@ -669,20 +661,30 @@ function EmployerJobs() {
                 </h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Job title"
                     name="title"
                     required
                     placeholder="e.g. Frontend Developer"
                   />
 
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Department"
                     name="department"
                     placeholder="e.g. Information Technology"
                   />
 
-                  <Field form={form} handleChange={handleChange} label="Employment type" name="employmentType" required>
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
+                    label="Employment type"
+                    name="employmentType"
+                    required
+                  >
                     <select
                       id="employmentType"
                       name="employmentType"
@@ -706,7 +708,12 @@ function EmployerJobs() {
                     </select>
                   </Field>
 
-                  <Field form={form} handleChange={handleChange} label="Workplace type" name="workplaceType">
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
+                    label="Workplace type"
+                    name="workplaceType"
+                  >
                     <select
                       id="workplaceType"
                       name="workplaceType"
@@ -722,14 +729,21 @@ function EmployerJobs() {
                     </select>
                   </Field>
 
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Job location"
                     name="location"
                     required
                     placeholder="e.g. Addis Ababa"
                   />
 
-                  <Field form={form} handleChange={handleChange} label="Experience level" name="experienceLevel">
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
+                    label="Experience level"
+                    name="experienceLevel"
+                  >
                     <select
                       id="experienceLevel"
                       name="experienceLevel"
@@ -760,7 +774,9 @@ function EmployerJobs() {
                   Job description
                 </h3>
 
-                <Field form={form} handleChange={handleChange}
+                <Field
+                  form={form}
+                  handleChange={handleChange}
                   label="Description"
                   name="description"
                   required
@@ -779,7 +795,9 @@ function EmployerJobs() {
                 </Field>
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Responsibilities (one per line)"
                     name="responsibilities"
                   >
@@ -789,12 +807,16 @@ function EmployerJobs() {
                       value={form.responsibilities}
                       onChange={handleChange}
                       rows={4}
-                      placeholder={"Develop applications\nMaintain existing systems\nCollaborate with teams"}
+                      placeholder={
+                        "Develop applications\nMaintain existing systems\nCollaborate with teams"
+                      }
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
                     />
                   </Field>
 
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Requirements (one per line)"
                     name="requirements"
                   >
@@ -804,14 +826,18 @@ function EmployerJobs() {
                       value={form.requirements}
                       onChange={handleChange}
                       rows={4}
-                      placeholder={"Relevant degree or experience\nGood communication skills"}
+                      placeholder={
+                        "Relevant degree or experience\nGood communication skills"
+                      }
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
                     />
                   </Field>
                 </div>
 
                 <div className="mt-4">
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Required skills (one per line)"
                     name="requiredSkills"
                   >
@@ -828,7 +854,9 @@ function EmployerJobs() {
                 </div>
 
                 <div className="mt-4">
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Education requirements"
                     name="education"
                     placeholder="e.g. Bachelor's degree in Computer Science"
@@ -843,7 +871,9 @@ function EmployerJobs() {
                 </h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Minimum salary (ETB)"
                     name="minimumSalary"
                     type="number"
@@ -851,7 +881,9 @@ function EmployerJobs() {
                     placeholder="e.g. 15000"
                   />
 
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Maximum salary (ETB)"
                     name="maximumSalary"
                     type="number"
@@ -859,7 +891,9 @@ function EmployerJobs() {
                     placeholder="e.g. 25000"
                   />
 
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Number of vacancies"
                     name="vacancies"
                     type="number"
@@ -867,7 +901,9 @@ function EmployerJobs() {
                     required
                   />
 
-                  <Field form={form} handleChange={handleChange}
+                  <Field
+                    form={form}
+                    handleChange={handleChange}
                     label="Application deadline"
                     name="applicationDeadline"
                     type="date"

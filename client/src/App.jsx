@@ -9,19 +9,21 @@ import Register from "./pages/Register";
 
 import CandidateDashboard from "./pages/CandidateDashboard";
 import CandidateProfile from "./pages/CandidateProfile";
+import CandidateApplications from "./pages/CandidateApplications";
 
 import EmployerDashboard from "./pages/EmployerDashboard";
 import EmployerJobs from "./pages/EmployerJobs";
 import EmployerProfile from "./pages/EmployerProfile";
+import EmployerApplicants from "./pages/EmployerApplicants";
+
+import Jobs from "./pages/Jobs";
+import JobDetails from "./pages/JobDetails";
 
 function Placeholder({ title }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F7F9FC]">
       <div className="text-center">
-        <h1 className="text-3xl font-extrabold text-slate-900">
-          {title}
-        </h1>
-
+        <h1 className="text-3xl font-extrabold text-slate-900">{title}</h1>
         <p className="mt-3 text-sm text-slate-500">
           This section is under development.
         </p>
@@ -39,41 +41,25 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/unauthorized" element={<Placeholder title="Access Denied" />} />
 
-          <Route
-            path="/unauthorized"
-            element={<Placeholder title="Access Denied" />}
-          />
+          {/* PUBLIC JOB DISCOVERY */}
+          <Route path="/jobs" element={<Jobs />} />
+          <Route path="/jobs/:jobId" element={<JobDetails />} />
 
           {/* CANDIDATE ROUTES */}
           <Route element={<ProtectedRoute allowedRoles={["candidate"]} />}>
-            <Route
-              path="/candidate/dashboard"
-              element={<CandidateDashboard />}
-            />
-
-            <Route
-              path="/candidate/profile"
-              element={<CandidateProfile />}
-            />
+            <Route path="/candidate/dashboard" element={<CandidateDashboard />} />
+            <Route path="/candidate/profile" element={<CandidateProfile />} />
+            <Route path="/candidate/applications" element={<CandidateApplications />} />
           </Route>
 
           {/* EMPLOYER ROUTES */}
           <Route element={<ProtectedRoute allowedRoles={["employer"]} />}>
-            <Route
-              path="/employer/dashboard"
-              element={<EmployerDashboard />}
-            />
-
-            <Route
-              path="/employer/jobs"
-              element={<EmployerJobs />}
-            />
-
-            <Route
-              path="/employer/profile"
-              element={<EmployerProfile />}
-            />
+            <Route path="/employer/dashboard" element={<EmployerDashboard />} />
+            <Route path="/employer/jobs" element={<EmployerJobs />} />
+            <Route path="/employer/profile" element={<EmployerProfile />} />
+            <Route path="/employer/jobs/:jobId/applicants" element={<EmployerApplicants />} />
           </Route>
 
           {/* ADMIN ROUTES */}
@@ -85,10 +71,7 @@ function App() {
           </Route>
 
           {/* FALLBACK */}
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

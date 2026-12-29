@@ -30,6 +30,7 @@ const CandidateDashboard = () => {
   const { user, logout } = useAuth();
 
   const [profile, setProfile] = useState(null);
+  const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -42,7 +43,7 @@ const CandidateDashboard = () => {
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            "Unable to load your candidate profile."
+            "Unable to load your candidate profile.",
         );
       } finally {
         setLoading(false);
@@ -51,6 +52,40 @@ const CandidateDashboard = () => {
 
     fetchProfile();
   }, []);
+
+  useEffect(() => {
+    const fetchApplications = async () => {
+      try {
+        const response = await api.get("/applications/candidate");
+        setApplications(response.data.applications || []);
+      } catch (err) {
+        console.error("Unable to load candidate applications:", err);
+      }
+    };
+
+    fetchApplications();
+  }, []);
+
+  const applicationStats = {
+    total: applications.length,
+    underReview: applications.filter((item) =>
+      ["under_review", "interview"].includes(item.status)
+    ).length,
+    shortlisted: applications.filter(
+      (item) => item.status === "shortlisted"
+    ).length,
+    accepted: applications.filter(
+      (item) => item.status === "accepted"
+    ).length,
+  };
+
+  const recentApplications = [...applications]
+    .sort(
+      (a, b) =>
+        new Date(b.appliedAt || b.createdAt || 0) -
+        new Date(a.appliedAt || a.createdAt || 0)
+    )
+    .slice(0, 5);
 
   const completionItems = [
     Boolean(user?.fullName),
@@ -67,7 +102,7 @@ const CandidateDashboard = () => {
   const completedItems = completionItems.filter(Boolean).length;
 
   const completionPercentage = Math.round(
-    (completedItems / completionItems.length) * 100
+    (completedItems / completionItems.length) * 100,
   );
 
   const firstName = user?.fullName?.split(" ")[0] || "Candidate";
@@ -104,6 +139,16 @@ const CandidateDashboard = () => {
       icon: BriefcaseBusiness,
       path: "/candidate/profile",
     },
+    {
+      label: "Find Jobs",
+      icon: Search,
+      path: "/jobs",
+    },
+    {
+      label: "My Applications",
+      icon: FileText,
+      path: "/candidate/applications",
+    },
   ];
 
   if (loading) {
@@ -121,7 +166,6 @@ const CandidateDashboard = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F7FB] text-slate-800">
-
       {/* Mobile overlay */}
       {mobileMenu && (
         <div
@@ -201,8 +245,8 @@ const CandidateDashboard = () => {
             </h3>
 
             <p className="mt-2 text-xs leading-5 text-blue-100">
-              A complete profile helps employers understand your experience
-              and professional strengths.
+              A complete profile helps employers understand your experience and
+              professional strengths.
             </p>
 
             <Link
@@ -226,10 +270,8 @@ const CandidateDashboard = () => {
 
       {/* Main content */}
       <main className="min-h-screen lg:ml-72">
-
         {/* Header */}
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-100 bg-white/90 px-5 backdrop-blur-xl md:px-10">
-
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenu(true)}
@@ -242,9 +284,7 @@ const CandidateDashboard = () => {
               <p className="text-xs font-medium text-slate-400">
                 Candidate Workspace
               </p>
-              <h2 className="text-lg font-bold text-slate-900">
-                Dashboard
-              </h2>
+              <h2 className="text-lg font-bold text-slate-900">Dashboard</h2>
             </div>
           </div>
 
@@ -278,7 +318,6 @@ const CandidateDashboard = () => {
 
         {/* Dashboard body */}
         <div className="mx-auto max-w-7xl space-y-8 px-5 py-8 md:px-10 md:py-10">
-
           {/* Welcome */}
           <section className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div>
@@ -291,8 +330,8 @@ const CandidateDashboard = () => {
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-500">
-                Manage your professional profile, showcase your experience
-                and prepare for your next career opportunity.
+                Manage your professional profile, showcase your experience and
+                prepare for your next career opportunity.
               </p>
             </div>
 
@@ -315,7 +354,6 @@ const CandidateDashboard = () => {
           {/* Profile completion */}
           <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-100">
             <div className="grid gap-8 p-6 md:grid-cols-[1fr_220px] md:p-8">
-
               <div>
                 <div className="flex items-center gap-2">
                   <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
@@ -341,7 +379,8 @@ const CandidateDashboard = () => {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <span className="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
                     <CheckCircle2 size={14} />
-                    {completedItems} of {completionItems.length} sections complete
+                    {completedItems} of {completionItems.length} sections
+                    complete
                   </span>
 
                   {completionPercentage < 100 && (
@@ -386,9 +425,170 @@ const CandidateDashboard = () => {
             </div>
           </section>
 
+          {/* Application statistics */}
+          <section className="space-y-5">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Application overview
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Track your progress across job applications.
+                </p>
+              </div>
+
+              <Link
+                to="/candidate/applications"
+                className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-800"
+              >
+                View all applications
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  label: "Total applications",
+                  value: applicationStats.total,
+                  description: "Jobs you have applied for",
+                  icon: FileText,
+                  color: "bg-blue-50 text-blue-600",
+                },
+                {
+                  label: "Under review",
+                  value: applicationStats.underReview,
+                  description: "Applications being reviewed",
+                  icon: Clock,
+                  color: "bg-amber-50 text-amber-600",
+                },
+                {
+                  label: "Shortlisted",
+                  value: applicationStats.shortlisted,
+                  description: "Applications progressing",
+                  icon: Sparkles,
+                  color: "bg-purple-50 text-purple-600",
+                },
+                {
+                  label: "Accepted",
+                  value: applicationStats.accepted,
+                  description: "Successful applications",
+                  icon: CheckCircle2,
+                  color: "bg-emerald-50 text-emerald-600",
+                },
+              ].map((stat) => {
+                const Icon = stat.icon;
+
+                return (
+                  <div
+                    key={stat.label}
+                    className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className={`rounded-xl p-3 ${stat.color}`}>
+                        <Icon size={21} />
+                      </div>
+                    </div>
+
+                    <p className="mt-5 text-xs font-semibold text-slate-400">
+                      {stat.label}
+                    </p>
+                    <h3 className="mt-1 text-2xl font-extrabold text-slate-900">
+                      {stat.value}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {stat.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Application activity */}
+          <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
+            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="font-extrabold text-slate-900">
+                  Application activity
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Your latest job applications and their progress.
+                </p>
+              </div>
+
+              <Link
+                to="/jobs"
+                className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-blue-800"
+              >
+                Find more jobs
+                <ArrowUpRight size={16} />
+              </Link>
+            </div>
+
+            {recentApplications.length === 0 ? (
+              <div className="px-6 py-12 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                  <BriefcaseBusiness size={25} />
+                </div>
+                <h3 className="mt-4 font-bold text-slate-800">
+                  No applications yet
+                </h3>
+                <p className="mt-2 text-sm text-slate-500">
+                  Explore available vacancies and apply for your next opportunity.
+                </p>
+                <Link
+                  to="/jobs"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"
+                >
+                  Browse jobs
+                  <ArrowUpRight size={16} />
+                </Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {recentApplications.map((application) => (
+                  <div
+                    key={application._id}
+                    className="flex flex-col justify-between gap-3 px-6 py-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-bold text-slate-800">
+                        {application.job?.title || "Job vacancy"}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {application.job?.employer?.companyName ||
+                          application.employer?.companyName ||
+                          "Employer"}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Applied {application.appliedAt
+                          ? new Date(application.appliedAt).toLocaleDateString()
+                          : "Recently"}
+                      </p>
+                    </div>
+
+                    <span className={`w-fit rounded-full px-3 py-1.5 text-xs font-bold capitalize ${
+                      {
+                        submitted: "bg-blue-50 text-blue-700",
+                        under_review: "bg-amber-50 text-amber-700",
+                        shortlisted: "bg-purple-50 text-purple-700",
+                        interview: "bg-indigo-50 text-indigo-700",
+                        accepted: "bg-emerald-50 text-emerald-700",
+                        rejected: "bg-red-50 text-red-700",
+                        withdrawn: "bg-slate-100 text-slate-600",
+                      }[application.status] || "bg-slate-100 text-slate-600"
+                    }`}>
+                      {(application.status || "submitted").replaceAll("_", " ")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
           {/* Stats */}
           <section className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-
             <StatCard
               icon={GraduationCap}
               label="Education"
@@ -424,12 +624,10 @@ const CandidateDashboard = () => {
               }
               color="green"
             />
-
           </section>
 
           {/* Profile and resume sections */}
           <section className="grid gap-6 xl:grid-cols-3">
-
             {/* Personal information */}
             <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 xl:col-span-2">
               <div className="flex items-center justify-between">
@@ -462,7 +660,8 @@ const CandidateDashboard = () => {
                   </h3>
 
                   <p className="mt-1 text-sm font-medium text-blue-600">
-                    {profile?.professionalTitle || "Add your professional title"}
+                    {profile?.professionalTitle ||
+                      "Add your professional title"}
                   </p>
 
                   <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-400">
@@ -558,17 +757,15 @@ const CandidateDashboard = () => {
                 </div>
               ) : (
                 <div className="mt-7 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-                  <Upload
-                    size={28}
-                    className="mx-auto text-slate-400"
-                  />
+                  <Upload size={28} className="mx-auto text-slate-400" />
 
                   <p className="mt-3 text-sm font-bold text-slate-700">
                     No resume uploaded
                   </p>
 
                   <p className="mt-2 text-xs leading-5 text-slate-400">
-                    Upload your PDF resume to complete your professional profile.
+                    Upload your PDF resume to complete your professional
+                    profile.
                   </p>
                 </div>
               )}
@@ -587,7 +784,6 @@ const CandidateDashboard = () => {
 
           {/* Education and experience */}
           <section className="grid gap-6 md:grid-cols-2">
-
             <OverviewCard
               title="Education"
               subtitle="Your academic background"
@@ -609,7 +805,6 @@ const CandidateDashboard = () => {
               emptyMessage="Add your previous work experience."
               link="/candidate/profile"
             />
-
           </section>
 
           {/* Bottom CTA */}
@@ -620,7 +815,8 @@ const CandidateDashboard = () => {
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Keep your professional information updated and ready for employers.
+                Keep your professional information updated and ready for
+                employers.
               </p>
             </div>
 
@@ -636,13 +832,11 @@ const CandidateDashboard = () => {
           <footer className="pb-5 text-center text-xs text-slate-400">
             © {new Date().getFullYear()} HireConnect. All rights reserved.
           </footer>
-
         </div>
       </main>
     </div>
   );
 };
-
 
 // Statistics card
 const StatCard = ({ icon: Icon, label, value, description, color }) => {
@@ -663,21 +857,14 @@ const StatCard = ({ icon: Icon, label, value, description, color }) => {
         <ArrowUpRight size={17} className="text-slate-300" />
       </div>
 
-      <p className="mt-5 text-xs font-semibold text-slate-400">
-        {label}
-      </p>
+      <p className="mt-5 text-xs font-semibold text-slate-400">{label}</p>
 
-      <h3 className="mt-1 text-2xl font-extrabold text-slate-900">
-        {value}
-      </h3>
+      <h3 className="mt-1 text-2xl font-extrabold text-slate-900">{value}</h3>
 
-      <p className="mt-1 text-xs text-slate-400">
-        {description}
-      </p>
+      <p className="mt-1 text-xs text-slate-400">{description}</p>
     </div>
   );
 };
-
 
 // Education and experience overview
 const OverviewCard = ({

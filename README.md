@@ -249,8 +249,8 @@ The project is being developed in phases.
 | Phase 2 | Database and backend foundation | Completed |
 | Phase 3 | Authentication and authorization | Completed |
 | Phase 4 | Candidate module | Completed |
-| Phase 5 | Employer module and job management | In progress |
-| Phase 6 | Job applications and recruitment workflow | Planned |
+| Phase 5 | Employer module and job management | Completed |
+| Phase 6 | Job applications and recruitment workflow | Completed - implementation and local checks |
 | Phase 7 | Notifications and communication | Planned |
 | Phase 8 | Administration and platform management | Planned |
 | Phase 9 | Testing, optimization, and deployment | Planned |
@@ -276,3 +276,41 @@ GitHub: https://github.com/Natia-12/Recruitment-Management-Platform
 ---
 
 **HireConnect — Connecting Talent with Opportunity.**
+## Phase 6 - Job Applications and Recruitment Workflow
+
+Implemented features:
+
+- Public job discovery and job detail pages.
+- Job search and filtering.
+- Candidate job application submission.
+- Duplicate application prevention.
+- Candidate application history and withdrawal.
+- Application status tracking and timeline.
+- Employer applicant management.
+- Employer application status updates.
+- Internal employer notes.
+- Applicant CV downloads.
+- Independent CV snapshots for newly submitted applications.
+- Candidate and employer dashboard application statistics.
+- Role-protected candidate and employer application routes.
+
+### Application API
+
+Base path: `/api/applications`
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/jobs` | Public |
+| GET | `/jobs/:jobId` | Public |
+| POST | `/jobs/:jobId/apply` | Candidate |
+| GET | `/candidate` | Candidate |
+| PATCH | `/candidate/:applicationId/withdraw` | Candidate |
+| GET | `/employer/jobs/:jobId` | Employer |
+| PATCH | `/employer/:applicationId/status` | Employer |
+| GET | `/employer/:applicationId/resume` | Employer |
+
+Application statuses: submitted, under_review, shortlisted, interview, accepted, rejected, withdrawn.
+
+New applications receive independent CV copies so later changes to a candidate's profile resume do not affect those application documents.
+
+Production deployment still requires persistent private file storage.
