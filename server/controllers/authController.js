@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const CandidateProfile = require("../models/CandidateProfile");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -66,6 +67,16 @@ const registerUser = async (req, res) => {
       phone: phone || "",
     });
 
+    if (user.role === "candidate") {
+      try {
+        await CandidateProfile.create({
+          user: user._id,
+        });
+      } catch (profileError) {
+        await User.findByIdAndDelete(user._id);
+        throw profileError;
+      }
+    }
     const token = generateToken(user);
 
     return res.status(201).json({

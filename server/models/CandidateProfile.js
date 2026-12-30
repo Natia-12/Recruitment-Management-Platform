@@ -67,6 +67,10 @@ const resumeSchema = new mongoose.Schema(
     mimeType: String,
     size: Number,
     uploadedAt: Date,
+    cloudinaryPublicId: String,
+    cloudinaryAssetId: String,
+    resourceType: String,
+    deliveryType: String,
   },
   { _id: false }
 );

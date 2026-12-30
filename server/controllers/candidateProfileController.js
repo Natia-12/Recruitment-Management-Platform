@@ -3,6 +3,7 @@ const CandidateProfile = require("../models/CandidateProfile");
 const fs = require("fs/promises");
 const path = require("path");
 const { randomUUID } = require("crypto");
+const { uploadResumeBuffer, downloadResumeBuffer, deleteResumeAsset } = require("../services/cloudinaryService");
 
 const resumeDirectory = path.join(
   __dirname,
@@ -12,9 +13,19 @@ const resumeDirectory = path.join(
 // Get candidate profile
 const getMyProfile = async (req, res) => {
   try {
-    const profile = await CandidateProfile.findOne({
-      user: req.user._id,
-    }).populate("user", "fullName email phone");
+    const profile = await CandidateProfile.findOneAndUpdate(
+      { user: req.user._id },
+      {
+        $setOnInsert: {
+          user: req.user._id,
+        },
+      },
+      {
+        new: true,
+        upsert: true,
+        setDefaultsOnInsert: true,
+      }
+    ).populate("user", "fullName email phone");
 
     return res.status(200).json({
       success: true,
@@ -29,7 +40,6 @@ const getMyProfile = async (req, res) => {
     });
   }
 };
-
 // Create or update candidate profile
 const updateMyProfile = async (req, res) => {
   try {
@@ -92,57 +102,64 @@ const updateMyProfile = async (req, res) => {
 
 // Upload or replace candidate resume
 const uploadMyResume = async (req, res) => {
-  let newFilePath;
+  let uploadedPublicId;
 
   try {
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: "Please select a PDF resume.",
+        message: "Please select a PDF or DOCX resume.",
       });
     }
 
-    // Verify actual PDF content, not just the filename or MIME type.
-    const pdfHeader = Buffer.from("%PDF-");
-    const headerPosition = req.file.buffer
-      .subarray(0, 1024)
-      .indexOf(pdfHeader);
+    const extension = path.extname(req.file.originalname).toLowerCase();
 
-    if (headerPosition === -1) {
+    const isPDF = extension === ".pdf";
+    const isDOCX = extension === ".docx";
+
+    if (!isPDF && !isDOCX) {
       return res.status(400).json({
         success: false,
-        message: "The uploaded file is not a valid PDF.",
+        message: "Only PDF and DOCX files are supported.",
       });
     }
 
-    await fs.mkdir(resumeDirectory, { recursive: true });
+    const buffer = req.file.buffer;
 
-    const storedName = `${randomUUID()}.pdf`;
+    if (isPDF) {
+      if (buffer.subarray(0, 5).toString() !== "%PDF-") {
+        return res.status(400).json({
+          success: false,
+          message: "The uploaded file is not a valid PDF.",
+        });
+      }
+    }
 
-    newFilePath = path.join(resumeDirectory, storedName);
+    if (isDOCX) {
+      const zipHeader = buffer.subarray(0, 4).toString("hex");
+      const archiveContents = buffer.toString("latin1");
 
-    await fs.writeFile(newFilePath, req.file.buffer, {
-      flag: "wx",
-    });
+      const validZip = [
+        "504b0304",
+        "504b0506",
+        "504b0708",
+      ].includes(zipHeader);
 
-    const existingProfile = await CandidateProfile.findOne({
-      user: req.user._id,
-    });
+      if (
+        !validZip ||
+        !archiveContents.includes("[Content_Types].xml") ||
+        !archiveContents.includes("word/document.xml")
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "The uploaded file is not a valid DOCX document.",
+        });
+      }
+    }
 
-    const previousResume = existingProfile?.resume?.storedName;
-
-    const profile = await CandidateProfile.findOneAndUpdate(
+    const existingProfile = await CandidateProfile.findOneAndUpdate(
       { user: req.user._id },
       {
-        $set: {
-          resume: {
-            originalName: path.basename(req.file.originalname),
-            storedName,
-            mimeType: "application/pdf",
-            size: req.file.size,
-            uploadedAt: new Date(),
-          },
-        },
         $setOnInsert: {
           user: req.user._id,
         },
@@ -150,30 +167,56 @@ const uploadMyResume = async (req, res) => {
       {
         new: true,
         upsert: true,
-        runValidators: true,
         setDefaultsOnInsert: true,
       }
     );
 
-    // Remove the previous resume only after the new one is saved.
-    if (previousResume) {
-      const previousPath = path.join(
-        resumeDirectory,
-        path.basename(previousResume)
-      );
+    const previousResume = existingProfile.resume;
 
-      await fs.unlink(previousPath).catch(() => {});
+    const publicId =
+      `hireconnect/candidate-resumes/${randomUUID()}${extension}`;
+
+    const uploaded = await uploadResumeBuffer(buffer, publicId);
+
+    uploadedPublicId = uploaded.public_id;
+
+    existingProfile.resume = {
+      originalName: path.basename(req.file.originalname),
+      storedName: uploaded.public_id,
+      mimeType: isPDF
+        ? "application/pdf"
+        : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      size: req.file.size,
+      uploadedAt: new Date(),
+      cloudinaryPublicId: uploaded.public_id,
+      cloudinaryAssetId: uploaded.asset_id,
+      resourceType: "raw",
+      deliveryType: "authenticated",
+    };
+
+    await existingProfile.save();
+
+    uploadedPublicId = undefined;
+
+    if (previousResume?.cloudinaryPublicId) {
+      await deleteResumeAsset(previousResume.cloudinaryPublicId).catch(
+        (error) =>
+          console.error("Previous Cloudinary resume cleanup:", error.message)
+      );
+    } else if (previousResume?.storedName) {
+      await fs.unlink(
+        path.join(resumeDirectory, path.basename(previousResume.storedName))
+      ).catch(() => {});
     }
 
     return res.status(200).json({
       success: true,
       message: "Resume uploaded successfully.",
-      resume: profile.resume,
+      resume: existingProfile.resume,
     });
   } catch (error) {
-    // Remove a newly written file if the database update fails.
-    if (newFilePath) {
-      await fs.unlink(newFilePath).catch(() => {});
+    if (uploadedPublicId) {
+      await deleteResumeAsset(uploadedPublicId).catch(() => {});
     }
 
     console.error("Resume Upload Error:", error.message);
@@ -184,7 +227,6 @@ const uploadMyResume = async (req, res) => {
     });
   }
 };
-
 // Download candidate resume
 const downloadMyResume = async (req, res) => {
   try {
@@ -199,16 +241,32 @@ const downloadMyResume = async (req, res) => {
       });
     }
 
-    const storedName = path.basename(profile.resume.storedName);
+    const resume = profile.resume;
+    const originalName = path.basename(resume.originalName || "resume.pdf");
 
+    if (resume.cloudinaryPublicId) {
+     const extension = path.extname(originalName).toLowerCase();
+
+const buffer = await downloadResumeBuffer(
+  resume.cloudinaryPublicId,
+  extension.replace(".", "")
+);
+
+res.setHeader(
+  "Content-Type",
+  resume.mimeType || "application/pdf"
+);
+      res.attachment(originalName);
+
+      return res.send(buffer);
+    }
+
+    const storedName = path.basename(resume.storedName);
     const filePath = path.join(resumeDirectory, storedName);
 
     await fs.access(filePath);
 
-    return res.download(
-      filePath,
-      path.basename(profile.resume.originalName || "resume.pdf")
-    );
+    return res.download(filePath, originalName);
   } catch (error) {
     if (error.code === "ENOENT") {
       return res.status(404).json({
@@ -240,26 +298,32 @@ const deleteMyResume = async (req, res) => {
       });
     }
 
-    const storedName = path.basename(profile.resume.storedName);
-
-    const filePath = path.join(resumeDirectory, storedName);
+    const previousResume = profile.resume;
 
     profile.resume = undefined;
-
     await profile.save();
 
-    await fs.unlink(filePath).catch((error) => {
-      if (error.code !== "ENOENT") {
-        console.error("Resume File Deletion Error:", error.message);
-      }
-    });
+    if (previousResume.cloudinaryPublicId) {
+      await deleteResumeAsset(previousResume.cloudinaryPublicId);
+    } else if (previousResume.storedName) {
+      const filePath = path.join(
+        resumeDirectory,
+        path.basename(previousResume.storedName)
+      );
+
+      await fs.unlink(filePath).catch((error) => {
+        if (error.code !== "ENOENT") {
+          console.error("Resume File Deletion Error:", error.message);
+        }
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "Resume deleted successfully.",
     });
   } catch (error) {
-    console.error("Resume Deletion Error:", error.message);
+    console.error("Resume Delete Error:", error.message);
 
     return res.status(500).json({
       success: false,

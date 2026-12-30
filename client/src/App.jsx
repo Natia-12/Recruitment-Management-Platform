@@ -9,6 +9,7 @@ import Register from "./pages/Register";
 
 import CandidateDashboard from "./pages/CandidateDashboard";
 import CandidateProfile from "./pages/CandidateProfile";
+import CandidateResume from "./pages/CandidateResume.jsx";
 import CandidateApplications from "./pages/CandidateApplications";
 
 import EmployerDashboard from "./pages/EmployerDashboard";
@@ -53,6 +54,7 @@ function App() {
           <Route element={<ProtectedRoute allowedRoles={["candidate"]} />}>
             <Route path="/candidate/dashboard" element={<CandidateDashboard />} />
             <Route path="/candidate/profile" element={<CandidateProfile />} />
+            <Route path="/candidate/resume" element={<CandidateResume />} />
             <Route path="/candidate/applications" element={<CandidateApplications />} />
             <Route path="/notifications" element={<Notifications />} />
           </Route>

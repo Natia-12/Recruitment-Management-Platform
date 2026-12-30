@@ -348,3 +348,51 @@ HireConnect includes a notification system that keeps candidates and employers i
 - Notification read operations are restricted to the notification recipient.
 - Notification failures do not interrupt application submission or status updates.
 
+
+
+## Phase 9 — Production Readiness
+
+### Production Configuration
+- Added environment variable examples for the frontend and backend.
+- Added server-specific Git exclusions to protect secrets and private uploads.
+- Added Vercel rewrite configuration for React Router.
+- Added a Render deployment blueprint.
+
+### Persistent Resume Storage
+- Integrated Cloudinary for persistent resume storage.
+- Resume files are stored as authenticated raw assets.
+- Supported formats: PDF and DOCX.
+- Maximum resume file size: 5 MB.
+- Resume downloads are authorized through the backend.
+- Application resume snapshots are stored independently.
+- Legacy migration command: npm run migrate:resumes.
+
+### Environment Setup
+
+Backend (server/.env):
+
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_long_random_secret
+CLIENT_URL=http://localhost:5173
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
+
+Frontend (client/.env):
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Never commit real environment files or expose production credentials.
+
+### Deployment Targets
+- Frontend: Vercel.
+- Backend: Render.
+- Database: MongoDB Atlas.
+- Persistent resume storage: Cloudinary.
+
+Production environment variables must be configured in the respective hosting dashboards before deployment.

@@ -1,21 +1,32 @@
 const multer = require("multer");
 
+const allowedTypes = {
+  ".pdf": ["application/pdf"],
+  ".docx": [
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/zip",
+    "application/octet-stream",
+  ],
+};
+
 const upload = multer({
   storage: multer.memoryStorage(),
 
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5 MB
+    fileSize: 5 * 1024 * 1024,
     files: 1,
   },
 
   fileFilter: (req, file, callback) => {
-    const isPDF =
-      file.mimetype === "application/pdf" &&
-      file.originalname.toLowerCase().endsWith(".pdf");
+    const extension = require("path")
+      .extname(file.originalname)
+      .toLowerCase();
 
-    if (!isPDF) {
+    const acceptedMimes = allowedTypes[extension];
+
+    if (!acceptedMimes || !acceptedMimes.includes(file.mimetype)) {
       return callback(
-        new Error("Only PDF resume files are allowed.")
+        new Error("Only PDF and DOCX resume files are allowed.")
       );
     }
 

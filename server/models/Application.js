@@ -79,6 +79,10 @@ const applicationSchema = new mongoose.Schema(
       mimeType: String,
       size: Number,
       uploadedAt: Date,
+      cloudinaryPublicId: String,
+      cloudinaryAssetId: String,
+      resourceType: String,
+      deliveryType: String,
     },
 
     status: {

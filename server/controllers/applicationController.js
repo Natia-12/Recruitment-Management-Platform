@@ -6,6 +6,7 @@ const EmployerProfile = require("../models/EmployerProfile");
 const fs = require("fs/promises");
 const path = require("path");
 const { randomUUID } = require("crypto");
+const { uploadResumeBuffer, downloadResumeBuffer, deleteResumeAsset } = require("../services/cloudinaryService");
 const resumeDirectory = path.join(__dirname, "../private_uploads/resumes");
 
 // Public job discovery.
@@ -117,7 +118,7 @@ const getPublicJobDetails = async (req, res) => {
 // Candidate applies for a vacancy.
 // POST /api/applications/jobs/:jobId/apply
 const applyForJob = async (req, res) => {
-  let copiedResumeName;
+  let copiedResumePublicId;
 
   try {
     const candidateProfile = await CandidateProfile.findOne({
@@ -141,6 +142,16 @@ const applyForJob = async (req, res) => {
       return res.status(404).json({
         success: false,
         message: "This vacancy is unavailable or its deadline has passed.",
+      });
+    }
+
+    const employerProfile = await EmployerProfile.findById(job.employer)
+      .select("verificationStatus");
+
+    if (!employerProfile || employerProfile.verificationStatus !== "verified") {
+      return res.status(403).json({
+        success: false,
+        message: "This employer is not currently verified.",
       });
     }
 
@@ -168,34 +179,58 @@ const applyForJob = async (req, res) => {
       });
     }
 
-    // Create an independent CV copy for this application.
     let resumeSnapshot;
 
     if (candidateProfile.resume?.storedName) {
-      const originalStoredName = candidateProfile.resume.storedName;
-      const safeOriginalName = path.basename(originalStoredName);
+      const candidateResume = candidateProfile.resume;
+      let originalBuffer;
 
-      if (safeOriginalName !== originalStoredName) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid candidate resume reference.",
-        });
+      if (candidateResume.cloudinaryPublicId) {
+        originalBuffer = await downloadResumeBuffer(
+          candidateResume.cloudinaryPublicId
+        );
+      } else {
+        const safeOriginalName = path.basename(candidateResume.storedName);
+
+        if (safeOriginalName !== candidateResume.storedName) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid candidate resume reference.",
+          });
+        }
+
+        originalBuffer = await fs.readFile(
+          path.join(resumeDirectory, safeOriginalName)
+        );
       }
 
-      const originalPath = path.join(resumeDirectory, safeOriginalName);
+      const resumeExtension =
+        path.extname(candidateResume.originalName || "resume.pdf").toLowerCase();
 
-      copiedResumeName = `application-${randomUUID()}.pdf`;
+      const safeExtension = [".pdf", ".docx"].includes(resumeExtension)
+        ? resumeExtension
+        : ".pdf";
 
-      const copiedPath = path.join(resumeDirectory, copiedResumeName);
+      copiedResumePublicId =
+        `hireconnect/application-snapshots/application-${randomUUID()}${safeExtension}`;
 
-      await fs.copyFile(originalPath, copiedPath);
+      const uploadedSnapshot = await uploadResumeBuffer(
+        originalBuffer,
+        copiedResumePublicId
+      );
+
+      copiedResumePublicId = uploadedSnapshot.public_id;
 
       resumeSnapshot = {
-        originalName: candidateProfile.resume.originalName,
-        storedName: copiedResumeName,
-        mimeType: candidateProfile.resume.mimeType,
-        size: candidateProfile.resume.size,
-        uploadedAt: candidateProfile.resume.uploadedAt,
+        originalName: candidateResume.originalName,
+        storedName: uploadedSnapshot.public_id,
+        mimeType: candidateResume.mimeType || "application/pdf",
+        size: candidateResume.size,
+        uploadedAt: candidateResume.uploadedAt,
+        cloudinaryPublicId: uploadedSnapshot.public_id,
+        cloudinaryAssetId: uploadedSnapshot.asset_id,
+        resourceType: "raw",
+        deliveryType: "authenticated",
       };
     }
 
@@ -216,17 +251,15 @@ const applyForJob = async (req, res) => {
       ],
     });
 
-    // Ownership of the copied CV now belongs to the application.
-    copiedResumeName = undefined;
+    copiedResumePublicId = undefined;
 
-    // Notify employer about the new application.
     try {
-      const employerProfile = await EmployerProfile.findById(job.employer)
+      const employer = await EmployerProfile.findById(job.employer)
         .select("user");
 
-      if (employerProfile?.user) {
+      if (employer?.user) {
         await Notification.create({
-          recipient: employerProfile.user,
+          recipient: employer.user,
           type: "application_submitted",
           title: "New job application",
           message: `A candidate has applied for ${job.title}.`,
@@ -244,12 +277,9 @@ const applyForJob = async (req, res) => {
       application,
     });
   } catch (error) {
-    // Remove an unused copy if application creation fails.
-    if (copiedResumeName) {
-      await fs.unlink(path.join(resumeDirectory, copiedResumeName)).catch(
-        (cleanupError) => {
-          console.error("Resume cleanup error:", cleanupError.message);
-        }
+    if (copiedResumePublicId) {
+      await deleteResumeAsset(copiedResumePublicId).catch(
+        (cleanupError) => console.error("Resume cleanup error:", cleanupError.message)
       );
     }
 
@@ -565,18 +595,39 @@ const downloadApplicantResume = async (req, res) => {
       });
     }
 
-    const storedName = application.resumeSnapshot?.storedName;
+    const resume = application.resumeSnapshot;
 
-    if (!storedName) {
+    if (!resume?.storedName) {
       return res.status(404).json({
         success: false,
         message: "This candidate has not attached a CV.",
       });
     }
 
-    const safeStoredName = path.basename(storedName);
+    const originalName = path.basename(
+      resume.originalName || "candidate-resume.pdf"
+    );
 
-    if (safeStoredName !== storedName) {
+    if (resume.cloudinaryPublicId) {
+      const extension = path.extname(originalName).toLowerCase();
+
+      const buffer = await downloadResumeBuffer(
+        resume.cloudinaryPublicId,
+        extension.replace(".", "")
+      );
+
+      res.setHeader(
+        "Content-Type",
+        resume.mimeType || "application/pdf"
+      );
+      res.attachment(originalName);
+
+      return res.send(buffer);
+    }
+
+    const safeStoredName = path.basename(resume.storedName);
+
+    if (safeStoredName !== resume.storedName) {
       return res.status(400).json({
         success: false,
         message: "Invalid resume reference.",
@@ -587,12 +638,7 @@ const downloadApplicantResume = async (req, res) => {
 
     await fs.access(filePath);
 
-    return res.download(
-      filePath,
-      path.basename(
-        application.resumeSnapshot.originalName || "candidate-resume.pdf"
-      )
-    );
+    return res.download(filePath, originalName);
   } catch (error) {
     if (error.code === "ENOENT") {
       return res.status(404).json({
