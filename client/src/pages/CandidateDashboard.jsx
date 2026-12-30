@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -106,7 +106,8 @@ const CandidateDashboard = () => {
     (completedItems / completionItems.length) * 100,
   );
 
-  const firstName = user?.fullName?.split(" ")[0] || "Candidate";
+  const displayName = user?.fullName?.trim() || "Candidate";
+  const firstName = displayName.split(/\s+/)[0];
 
   const handleLogout = () => {
     logout();
@@ -324,7 +325,7 @@ const CandidateDashboard = () => {
               </p>
 
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
-                Hello, {firstName} ðŸ‘‹
+                Hello, {displayName} {"\uD83D\uDC4B"}
               </h1>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-slate-500">
