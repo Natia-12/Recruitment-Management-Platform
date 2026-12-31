@@ -1,42 +1,91 @@
-# HireConnect — Recruitment Management Platform
+﻿# HireConnect — Recruitment Management Platform
 
-HireConnect is a full-stack recruitment management platform designed to connect candidates and employers through a unified digital recruitment experience.
+HireConnect is a full-stack recruitment management platform that connects candidates and employers through a centralized digital recruitment experience.
 
-The platform provides candidate profiles, employer company profiles, job vacancy management, and secure role-based access.
+The platform provides candidate profiles, employer management, job discovery, applications, recruitment tracking, notifications, and administrative controls.
 
-## Project Overview
+## Live Application
 
-HireConnect aims to simplify recruitment by providing dedicated workspaces for candidates and employers.
+- Frontend: https://hireconnect-natia-recruitment-app.vercel.app
+- Backend API: https://hireconnect-api-8mc1.onrender.com
+- GitHub Repository: https://github.com/Natia-12/Recruitment-Management-Platform
 
-### Current Features
+## Features
 
-#### Authentication and Authorization
+### 1. Authentication and Authorization
 - Candidate and employer registration.
-- Secure login and logout.
-- Password hashing with bcrypt.
+- Secure login and authentication.
+- Password hashing using bcrypt.
 - JWT-based authentication.
 - Role-based access control.
 - Protected application routes.
-- Admin accounts restricted to controlled account creation.
+- Controlled administrator account creation.
 
-#### Candidate Module
+### 2. Candidate Management
 - Candidate dashboard.
-- Candidate professional profile.
+- Professional profile management.
 - Education and experience information.
 - Skills and professional links.
 - Resume upload, download, and deletion.
-- Profile completion tracking.
+- PDF and DOCX resume support.
+- Application history and tracking.
+- Application withdrawal.
+- Recruitment notifications.
 
-#### Employer Module
+### 3. Employer Management
 - Employer dashboard.
-- Company profile creation and management.
-- Company information and verification status.
-- Job vacancy creation.
-- Job vacancy editing.
-- Draft, published, and closed job statuses.
+- Company profile management.
+- Employer verification.
+- Job vacancy creation and editing.
 - Job publishing and closing.
-- Job deletion.
-- Employer-specific job management.
+- Applicant management.
+- Applicant resume downloads.
+- Application status management.
+- Recruitment notifications.
+
+### 4. Job Application Workflow
+- Public job discovery.
+- Job search and filtering.
+- Job details.
+- Candidate applications.
+- Duplicate application prevention.
+- Application status tracking.
+- Employer applicant review.
+- Independent resume snapshots for applications.
+
+Application statuses:
+- Submitted
+- Under Review
+- Shortlisted
+- Interview
+- Accepted
+- Rejected
+- Withdrawn
+
+### 5. Notification System
+- Employer notifications for new applications.
+- Candidate notifications for application status changes.
+- Unread notification counter.
+- Notification center.
+- Individual and bulk notification read management.
+- Automatic notification refresh.
+
+### 6. Administration
+- Administrative dashboard.
+- Platform statistics.
+- User management.
+- Employer verification.
+- Job vacancy moderation.
+- Application oversight.
+- Platform activity logs.
+
+### 7. Persistent Resume Storage
+- Cloudinary integration.
+- Authenticated private resume storage.
+- PDF and DOCX support.
+- Maximum upload size of 5 MB.
+- Authorized resume downloads.
+- Independent application resume snapshots.
 
 ## Technology Stack
 
@@ -53,78 +102,79 @@ HireConnect aims to simplify recruitment by providing dedicated workspaces for c
 - Express.js
 - MongoDB
 - Mongoose
-- JSON Web Tokens (JWT)
+- JWT
 - bcryptjs
 - Multer
 
+### Cloud Services
+- MongoDB Atlas — Database
+- Cloudinary — Resume storage
+- Vercel — Frontend hosting
+- Render — Backend hosting
+
 ### Development Tools
-- Git and GitHub
+- Git
+- GitHub
 - Visual Studio Code
 - ESLint
-- Vercel and Render (deployment targets)
+- npm
 
 ## Project Structure
 
 ```text
 Recruitment-Management-Platform/
-│
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   └── package.json
-│
-├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── private_uploads/
-│   ├── server.js
-│   └── package.json
-│
-└── README.md
+|
+|-- client/
+|   |-- public/
+|   |-- src/
+|       |-- components/
+|       |-- context/
+|       |-- pages/
+|       |-- services/
+|       |-- App.jsx
+|       |-- main.jsx
+|   |-- package.json
+|
+|-- server/
+|   |-- config/
+|   |-- controllers/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- scripts/
+|   |-- services/
+|   |-- server.js
+|   |-- package.json
+|
+|-- render.yaml
+|-- README.md
 ```
 
-## Installation and Setup
+## Installation and Local Development
 
 ### Prerequisites
 
-Install the following:
-
 - Node.js
 - npm
-- MongoDB database
+- MongoDB Atlas account
 - Git
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Natia-12/Recruitment-Management-Platform.git
-```
 
-Navigate into the project:
-
-```bash
 cd Recruitment-Management-Platform
 ```
 
 ### 2. Configure the Backend
-
-Navigate to the server directory:
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` directory:
+Create `server/.env`:
 
 ```env
 PORT=5000
@@ -132,9 +182,13 @@ NODE_ENV=development
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_secure_jwt_secret
 CLIENT_URL=http://localhost:5173
+
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Replace the MongoDB connection string and JWT secret with your actual configuration.
+Never commit real credentials.
 
 Start the backend:
 
@@ -142,7 +196,7 @@ Start the backend:
 npm run dev
 ```
 
-The backend runs on:
+Backend address:
 
 ```text
 http://localhost:5000
@@ -150,14 +204,14 @@ http://localhost:5000
 
 ### 3. Configure the Frontend
 
-Open another terminal and navigate to the client directory:
+Open another terminal:
 
 ```bash
 cd client
 npm install
 ```
 
-Create a `.env` file inside the `client` directory:
+Create `client/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
@@ -169,230 +223,110 @@ Start the frontend:
 npm run dev
 ```
 
-The frontend runs on:
+Frontend address:
 
 ```text
 http://localhost:5173
 ```
 
-## API Overview
+## Deployment Configuration
 
-The backend exposes RESTful API endpoints.
+### Frontend — Vercel
 
-### Authentication
-
-Base path: `/api/auth`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/register` | Register a candidate or employer |
-| POST | `/login` | Authenticate a user |
-| GET | `/me` | Retrieve authenticated user |
-
-### Candidate Profile
-
-Base path: `/api/candidates/profile`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/me` | Retrieve candidate profile |
-| PUT | `/me` | Create or update candidate profile |
-| POST | `/resume` | Upload candidate resume |
-| GET | `/resume` | Download candidate resume |
-| DELETE | `/resume` | Delete candidate resume |
-
-### Employer Profile
-
-Base path: `/api/employers/profile`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/me` | Retrieve employer profile |
-| PUT | `/me` | Create or update employer profile |
-
-### Employer Job Management
-
-Base path: `/api/employers/jobs`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/` | Create a job vacancy |
-| GET | `/` | Retrieve employer's jobs |
-| GET | `/:id` | Retrieve a specific job |
-| PUT | `/:id` | Update a job |
-| PATCH | `/:id/publish` | Publish a job |
-| PATCH | `/:id/close` | Close a job |
-| DELETE | `/:id` | Delete a job |
-
-Protected endpoints require JWT authentication and the appropriate user role.
-
-## Security
-
-HireConnect implements several security measures:
-
-- Password hashing using bcryptjs.
-- JWT authentication.
-- Protected API endpoints.
-- Role-based authorization.
-- Employer ownership checks for job management.
-- Restricted employer verification status updates.
-- Resume file validation and ownership checks.
-- Environment variables for sensitive configuration.
-
-## Development Status
-
-The project is being developed in phases.
-
-| Phase | Module | Status |
-|---|---|---|
-| Phase 1 | Project setup and architecture | Completed |
-| Phase 2 | Database and backend foundation | Completed |
-| Phase 3 | Authentication and authorization | Completed |
-| Phase 4 | Candidate module | Completed |
-| Phase 5 | Employer module and job management | Completed |
-| Phase 6 | Job applications and recruitment workflow | Completed - implementation and local checks |
-| Phase 7 | Notifications and communication | Planned |
-| Phase 8 | Administration and platform management | Planned |
-| Phase 9 | Testing, optimization, and deployment | Planned |
-
-## Future Improvements
-
-Planned enhancements include:
-
-- Public job discovery and search.
-- Job application submission.
-- Candidate application tracking.
-- Employer applicant management.
-- Recruitment workflow management.
-- Notifications and communication.
-- Administrative management.
-- Analytics and reporting.
-- Production deployment.
-
-## Repository
-
-GitHub: https://github.com/Natia-12/Recruitment-Management-Platform
-
----
-
-**HireConnect — Connecting Talent with Opportunity.**
-## Phase 6 - Job Applications and Recruitment Workflow
-
-Implemented features:
-
-- Public job discovery and job detail pages.
-- Job search and filtering.
-- Candidate job application submission.
-- Duplicate application prevention.
-- Candidate application history and withdrawal.
-- Application status tracking and timeline.
-- Employer applicant management.
-- Employer application status updates.
-- Internal employer notes.
-- Applicant CV downloads.
-- Independent CV snapshots for newly submitted applications.
-- Candidate and employer dashboard application statistics.
-- Role-protected candidate and employer application routes.
-
-### Application API
-
-Base path: `/api/applications`
-
-| Method | Endpoint | Access |
-|---|---|---|
-| GET | `/jobs` | Public |
-| GET | `/jobs/:jobId` | Public |
-| POST | `/jobs/:jobId/apply` | Candidate |
-| GET | `/candidate` | Candidate |
-| PATCH | `/candidate/:applicationId/withdraw` | Candidate |
-| GET | `/employer/jobs/:jobId` | Employer |
-| PATCH | `/employer/:applicationId/status` | Employer |
-| GET | `/employer/:applicationId/resume` | Employer |
-
-Application statuses: submitted, under_review, shortlisted, interview, accepted, rejected, withdrawn.
-
-New applications receive independent CV copies so later changes to a candidate's profile resume do not affect those application documents.
-
-Production deployment still requires persistent private file storage.
-
-## Phase 7 — Notification System
-
-HireConnect includes a notification system that keeps candidates and employers informed about recruitment activity.
-
-### Features
-
-- Employer notifications when candidates apply for published jobs.
-- Candidate notifications when employers update application statuses.
-- Notification bell integrated into candidate and employer dashboards.
-- Unread notification counter.
-- Notification dropdown with recent activity.
-- Dedicated notification center.
-- Mark individual notifications as read.
-- Mark all notifications as read.
-- Automatic notification refresh every 30 seconds.
-- Protected notification API with recipient-based access control.
-
-### Notification API
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/notifications` | Retrieve personal notifications |
-| GET | `/api/notifications/unread-count` | Retrieve unread count |
-| PATCH | `/api/notifications/read-all` | Mark all notifications as read |
-| PATCH | `/api/notifications/:notificationId/read` | Mark one notification as read |
-
-### Security
-
-- Notification endpoints require authentication.
-- Users can only access their own notifications.
-- Notification read operations are restricted to the notification recipient.
-- Notification failures do not interrupt application submission or status updates.
-
-
-
-## Phase 9 — Production Readiness
-
-### Production Configuration
-- Added environment variable examples for the frontend and backend.
-- Added server-specific Git exclusions to protect secrets and private uploads.
-- Added Vercel rewrite configuration for React Router.
-- Added a Render deployment blueprint.
-
-### Persistent Resume Storage
-- Integrated Cloudinary for persistent resume storage.
-- Resume files are stored as authenticated raw assets.
-- Supported formats: PDF and DOCX.
-- Maximum resume file size: 5 MB.
-- Resume downloads are authorized through the backend.
-- Application resume snapshots are stored independently.
-- Legacy migration command: npm run migrate:resumes.
-
-### Environment Setup
-
-Backend (server/.env):
+Configure:
 
 ```env
+VITE_API_URL=https://hireconnect-api-8mc1.onrender.com/api
+```
+
+Use the Config/public variable type because Vite exposes variables with the `VITE_` prefix to the browser.
+
+### Backend — Render
+
+Configure the following environment variables:
+
+```env
+NODE_ENV=production
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_long_random_secret
-CLIENT_URL=http://localhost:5173
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_secure_jwt_secret
+CLIENT_URL=https://hireconnect-natia-recruitment-app.vercel.app
+
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Frontend (client/.env):
+Use the actual production credentials in the hosting dashboard, not in this README.
 
-```env
-VITE_API_URL=http://localhost:5000/api
-```
+## Security
 
-Never commit real environment files or expose production credentials.
+HireConnect implements:
 
-### Deployment Targets
-- Frontend: Vercel.
-- Backend: Render.
-- Database: MongoDB Atlas.
-- Persistent resume storage: Cloudinary.
+- Password hashing using bcryptjs.
+- JWT authentication.
+- Role-based authorization.
+- Protected API endpoints.
+- Employer ownership verification.
+- Controlled employer verification.
+- Administrator-only management operations.
+- Resume file validation.
+- Private resume storage.
+- Environment-based configuration.
+- Protected notification access.
 
-Production environment variables must be configured in the respective hosting dashboards before deployment.
+Administrator accounts must be created through a controlled process. Public registration is restricted to candidates and employers.
+
+## API Overview
+
+| Module | Base Endpoint |
+|---|---|
+| Authentication | `/api/auth` |
+| Candidate Profile | `/api/candidates/profile` |
+| Employer Profile | `/api/employers/profile` |
+| Employer Jobs | `/api/employers/jobs` |
+| Applications | `/api/applications` |
+| Notifications | `/api/notifications` |
+| Administration | `/api/admin` |
+
+Protected endpoints require authentication and the appropriate user role.
+
+## Development Progress
+
+| Phase | Module | Status |
+|---|---|---|
+| 1 | Project Setup and Architecture | Completed |
+| 2 | Database and Backend Foundation | Completed |
+| 3 | Authentication and Authorization | Completed |
+| 4 | Candidate Module | Completed |
+| 5 | Employer Module and Job Management | Completed |
+| 6 | Job Applications and Recruitment Workflow | Completed |
+| 7 | Notification System | Completed |
+| 8 | Admin Dashboard and Platform Management | Completed |
+| 9 | Production Readiness and Deployment | Completed |
+
+## Future Improvements
+
+Potential future enhancements include:
+
+- Advanced recruitment analytics.
+- Email notifications.
+- Interview scheduling.
+- Advanced candidate recommendations.
+- Automated recruitment reporting.
+- Expanded employer verification capabilities.
+
+## Project Repository
+
+GitHub:
+https://github.com/Natia-12/Recruitment-Management-Platform
+
+Live Application:
+https://hireconnect-natia-recruitment-app.vercel.app
+
+Backend:
+https://hireconnect-api-8mc1.onrender.com
+
+---
+
+**HireConnect — Connecting Talent with Opportunity.**
